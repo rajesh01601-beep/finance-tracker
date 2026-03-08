@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Finance Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #f4f4f9; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: inline-block; }
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>Stock Price Tracker</h1>
+    <div class="card">
+        <input type="text" id="symbol" placeholder="Enter Symbol (e.g. AAPL)" value="IBM">
+        <button onclick="getStockPrice()">Get Price</button>
+        <div id="result" style="margin-top: 20px;">
+            <p>Enter a symbol and click the button.</p>
+        </div>
+    </div>
+
+<script>
+    async function getStockPrice() {
+        const symbol = document.getElementById('symbol').value;
+        const apiKey = 'J85SEIHBYVB2R75D'; 
+        // Sahi URL niche diya gaya hai:
+        const url = `https://alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${symbol}&apikey=${apiKey}`;
+        
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+            
+            // Console mein check karne ke liye:
+            console.log(data);
+
+            const quote = data['Global Quote'];
+            
+            if (quote && quote['05. price']) {
+                document.getElementById('result').innerHTML = `
+                    <h2>${quote['01. symbol']}</h2>
+                    <p>Price: <strong>$${parseFloat(quote['05. price']).toFixed(2)}</strong></p>
+                    <p>Change: ${quote['09. change']} (${quote['10. change percent']})</p>
+                `;
+            } else if (data['Note']) {
+                document.getElementById('result').innerHTML = "<p style='color:orange;'>API Limit reached! (Wait 1 minute)</p>";
+            } else {
+                document.getElementById('result').innerHTML = "<p style='color:red;'>Symbol not found.</p>";
+            }
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            document.getElementById('result').innerHTML = "<p style='color:red;'>Network error.</p>";
+        }
+    }
+</script>
+</body>
+</html>
